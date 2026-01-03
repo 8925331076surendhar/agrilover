@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriSense | Login</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        body {
+            background-image: url('https://images.unsplash.com/photo-1625246333195-58197bd47d72?q=80&w=2070');
+            /* Farm Background */
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.85);
+            /* Dark tint */
+            backdrop-filter: blur(4px);
+        }
+
+        .login-card {
+            position: relative;
+            width: 400px;
+            background: rgba(30, 41, 59, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            z-index: 10;
+        }
+
+        .login-header {
+            margin-bottom: 2rem;
+        }
+
+        .login-header i {
+            font-size: 3rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .login-header h1 {
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .input-group {
+            margin-bottom: 1.2rem;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.85rem;
+            color: #94a3b8;
+            margin-bottom: 0.4rem;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 10px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 6px;
+            color: white;
+            font-family: inherit;
+        }
+
+        .input-group input:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+
+        .captcha-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 1.2rem;
+            align-items: center;
+        }
+
+        #captcha-canvas {
+            background: #cbd5e1;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 12px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-login:hover {
+            background: #059669;
+        }
+
+        .error-msg {
+            color: #ef4444;
+            font-size: 0.85rem;
+            margin-top: 1rem;
+            min-height: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="overlay"></div>
+
+    <div class="login-card">
+        <div class="login-header">
+            <i class="fa-solid fa-leaf"></i>
+            <h1>AgriSense</h1>
+            <p style="color:#64748b; font-size:0.9rem;">Secure Farm Access</p>
+        </div>
+
+        <!-- LOGIN FORM -->
+        <form id="login-form">
+            <div class="input-group">
+                <label>Username</label>
+                <input type="text" id="username" placeholder="Enter username">
+            </div>
+            <div class="input-group">
+                <label>Password</label>
+                <input type="password" id="password" placeholder="Enter password">
+            </div>
+
+            <div class="input-group">
+                <label>Security Check</label>
+                <div class="captcha-box">
+                    <canvas id="captcha-canvas" width="120" height="40" title="Click to refresh"></canvas>
+                    <input type="text" id="captcha-input" placeholder="Code" style="width: 100px;">
+                    <button type="button" onclick="generateCaptcha()"
+                        style="background:none; border:none; color:#64748b; cursor:pointer;"><i
+                            class="fa-solid fa-arrows-rotate"></i></button>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-login">Login System</button>
+            <div class="error-msg" id="error-msg"></div>
+
+            <div style="margin-top:1.5rem; font-size:0.85rem; color:#94a3b8;">
+                New User? <a href="#" onclick="toggleView('register')"
+                    style="color:var(--primary); text-decoration:none;">Create Account</a>
+            </div>
+        </form>
+
+        <!-- REGISTER FORM (Hidden by default) -->
+        <form id="register-form" style="display:none;">
+            <div class="input-group">
+                <label>Full Name</label>
+                <input type="text" id="reg-name" placeholder="John Doe">
+            </div>
+            <div class="input-group">
+                <label>Farm Name</label>
+                <input type="text" id="reg-farm" placeholder="Green Valley">
+            </div>
+            <div class="input-group">
+                <label>Mobile Number</label>
+                <input type="text" id="reg-mobile" placeholder="+91 98765...">
+            </div>
+
+            <button type="submit" class="btn-login" style="background:#3b82f6;">Generate ID</button>
+
+            <div style="margin-top:1.5rem; font-size:0.85rem; color:#94a3b8;">
+                Have an account? <a href="#" onclick="toggleView('login')"
+                    style="color:var(--primary); text-decoration:none;">Login Here</a>
+            </div>
+
+            <!-- Credentials Display -->
+            <div id="new-creds"
+                style="display:none; margin-top:1rem; padding:1rem; background:rgba(16, 185, 129, 0.1); border:1px solid var(--primary); border-radius:8px; text-align:left;">
+                <h4 style="color:var(--primary); margin-bottom:0.5rem;">Registration Successful!</h4>
+                <p style="font-size:0.85rem; color:#cbd5e1; margin-bottom:0.5rem;">Save these credentials:</p>
+                <div style="color:white; font-family:monospace; margin-bottom:4px;">User: <strong
+                        id="gen-user"></strong></div>
+                <div style="color:white; font-family:monospace;">Pass: <strong id="gen-pass"></strong></div>
+                <button type="button" onclick="toggleView('login')"
+                    style="margin-top:10px; width:100%; padding:6px; background:rgba(255,255,255,0.1); color:white; border:none; border-radius:4px; cursor:pointer;">Go
+                    to Login</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // Simple Auth Logic
+        let currentCaptcha = '';
+
+        function generateCaptcha() {
+            const canvas = document.getElementById('captcha-canvas');
+            const ctx = canvas.getContext('2d');
+
+            // Clear
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#e2e8f0';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Generate Random String
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // No I, 1, O, 0
+            let code = '';
+            for (let i = 0; i < 5; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            currentCaptcha = code;
+
+            // Draw Text
+            ctx.font = 'bold 24px Arial';
+            ctx.fillStyle = '#334155';
+            ctx.textBaseline = 'middle';
+            ctx.textAlign = 'center';
+
+            // Add noise
+            for (let i = 0; i < 5; i++) {
+                ctx.strokeStyle = `rgba(0,0,0,0.${Math.floor(Math.random() * 5)})`;
+                ctx.beginPath();
+                ctx.moveTo(Math.random() * canvas.width, Math.random() * canvas.height);
+                ctx.lineTo(Math.random() * canvas.width, Math.random() * canvas.height);
+                ctx.stroke();
+            }
+
+            ctx.fillText(code, canvas.width / 2, canvas.height / 2);
+        }
+
+        function toggleView(view) {
+            document.getElementById('login-form').style.display = view === 'login' ? 'block' : 'none';
+            document.getElementById('register-form').style.display = view === 'register' ? 'block' : 'none';
+            document.getElementById('error-msg').textContent = '';
+            if (view === 'login') generateCaptcha();
+        }
+
+        // Handle Registration
+        document.getElementById('register-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('reg-name').value;
+            if (!name) return alert("Name required");
+
+            // Generate Credentials
+            const user = name.split(' ')[0].toLowerCase() + Math.floor(Math.random() * 1000);
+            const pass = Math.random().toString(36).slice(-8);
+
+            // Show Credentials
+            document.getElementById('gen-user').textContent = user;
+            document.getElementById('gen-pass').textContent = pass;
+            document.getElementById('new-creds').style.display = 'block';
+
+            // Save to LocalStorage for persistence
+            localStorage.setItem('custom_user', user);
+            localStorage.setItem('custom_pass', pass);
+        });
+
+        // Handle Login
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const user = document.getElementById('username').value;
+            const pass = document.getElementById('password').value;
+            const captcha = document.getElementById('captcha-input').value.toUpperCase();
+            const err = document.getElementById('error-msg');
+
+            // Check hardcoded OR generated credentials
+            const savedUser = localStorage.getItem('custom_user');
+            const savedPass = localStorage.getItem('custom_pass');
+
+            const isValidAdmin = (user === 'admin' && pass === 'admin123');
+            const isValidCustom = (user === savedUser && pass === savedPass);
+
+            if (isValidAdmin || isValidCustom) {
+                if (captcha === currentCaptcha) {
+                    err.style.color = '#4ade80';
+                    err.textContent = 'Success! Redirecting...';
+
+                    // Set Session
+                    sessionStorage.setItem('agrisense_auth', 'true');
+                    sessionStorage.setItem('agrisense_user', user);
+
+                    setTimeout(() => {
+                        window.location.replace('index.html');
+                    }, 1000);
+                } else {
+                    err.textContent = 'Invalid CAPTCHA code';
+                }
+            } else {
+                err.textContent = 'Invalid Username or Password';
+            }
+        });
+
+        // Init
+        generateCaptcha();
+    </script>
+</body>
+
+</html>
