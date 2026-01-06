@@ -5,6 +5,6 @@
  */
 
 window.CONFIG = {
-    GEMINI_API_KEY: 'AIzaSyB44BQuu-7ZqImzYybMozOAnTn6aZV5C94',
+    GEMINI_API_KEY: 'AIzaSyCpyIRagiHB45d7lHCeIDMiQWQuKCCNQHg',
     GEMINI_API_URL: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent'
 };
