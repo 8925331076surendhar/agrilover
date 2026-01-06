@@ -82,6 +82,12 @@ window.GeminiService = {
 
             if (!response.ok) {
                 const errContext = await response.text();
+
+                // Special handling for Quota Exceeded
+                if (response.status === 429) {
+                    throw { status: 429, message: "Quota Exceeded" };
+                }
+
                 throw new Error(`Gemini API Error: ${response.status} - ${errContext}`);
             }
 

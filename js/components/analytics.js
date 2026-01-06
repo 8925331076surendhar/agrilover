@@ -11,12 +11,14 @@ window.initAnalytics = function () {
     renderUploadUI(container);
 
     // 2. Start Background Simulation (kept for "live feel")
-    // Slower interval so it doesn't flood the user
+    // DISABLED: User prefers only real data from camera/upload
+    /*
     setInterval(() => {
         if (Math.random() > 0.85) {
             addMockAlert();
         }
     }, 8000);
+    */
 }
 
 function renderUploadUI(container) {
@@ -35,17 +37,19 @@ function renderUploadUI(container) {
     container.innerHTML = uploadHtml;
 
     const input = document.getElementById('imageInput');
-    input.addEventListener('change', handleImageUpload);
+    input.addEventListener('change', (e) => {
+        if (e.target.files[0]) window.analyzeUploadedImage(e.target.files[0]);
+    });
 }
 
-async function handleImageUpload(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-
+// Public function to allow calling from Webcam/Drone Feed
+window.analyzeUploadedImage = async function (file) {
     const statusEl = document.getElementById('uploadStatus');
-    statusEl.style.display = 'block';
-    statusEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sending to Gemini 1.5 Flash...';
-    statusEl.style.color = 'var(--warning)';
+    if (statusEl) {
+        statusEl.style.display = 'block';
+        statusEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sending to Gemini 1.5 Flash...';
+        statusEl.style.color = 'var(--warning)';
+    }
 
     try {
         if (!window.GeminiService) throw new Error("Gemini Service not loaded. Check config/network.");
@@ -54,32 +58,34 @@ async function handleImageUpload(e) {
         const result = await window.GeminiService.analyzeImage(file);
 
         // Map API result to UI format
-        // Map API result to UI format
         const alertData = {
             name: result.name || result.type,
             severity: result.severity || "Unknown",
             problem: result.problem || "Issue undetected",
-            solution: result.solution || result.treatment || "Consult expert", // Support both new/old keys
+            solution: result.solution || result.treatment || "Consult expert",
+            confidence: result.confidence, // Pass confidence score
             color: getSeverityColor(result.severity, result.type)
         };
 
         // Add to UI as "Real" alert
-        addAlert(document.getElementById('alerts-list'), alertData, true);
+        const list = document.getElementById('alerts-list');
+        if (list) addAlert(list, alertData, true);
 
-        statusEl.innerHTML = '<i class="fa-solid fa-check"></i> Analysis Complete';
-        statusEl.style.color = 'var(--success)';
-
-        // Clear status after 3s
-        setTimeout(() => { statusEl.style.display = 'none'; }, 3000);
+        if (statusEl) {
+            statusEl.innerHTML = '<i class="fa-solid fa-check"></i> Analysis Complete';
+            statusEl.style.color = 'var(--success)';
+            setTimeout(() => { statusEl.style.display = 'none'; }, 3000);
+        }
 
     } catch (error) {
         console.error("Analysis Error:", error);
-        statusEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> ${error.message}`;
-        statusEl.style.color = 'var(--danger)';
+        if (statusEl) {
+            statusEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> ${error.message}`;
+            statusEl.style.color = 'var(--danger)';
+        }
+        // Re-throw so the caller (drone feed) can handle auto-scan stop
+        throw error;
     }
-
-    // Reset input
-    e.target.value = '';
 }
 
 function getSeverityColor(severity, type) {
@@ -95,10 +101,34 @@ function addMockAlert() {
     if (!list) return;
 
     const diseases = [
-        { name: "Leaf Blight", severity: "High", color: "danger", treatment: "Apply Fungicide A" },
-        { name: "Yellow Rust", severity: "Medium", color: "warning", treatment: "Monitor Moisture" },
-        { name: "Aphid Attack", severity: "Low", color: "success", treatment: "Organic Spray" },
-        { name: "Powdery Mildew", severity: "High", color: "danger", treatment: "Remove Infected Leaves" }
+        {
+            name: "Leaf Blight",
+            severity: "High",
+            color: "danger",
+            problem: "Fungal infection detected on leaves",
+            solution: "Apply Fungicide A and improve ventilation"
+        },
+        {
+            name: "Yellow Rust",
+            severity: "Medium",
+            color: "warning",
+            problem: "Yellow streaks appearing on leaf surface",
+            solution: "Monitor moisture levels and apply rust inhibitor"
+        },
+        {
+            name: "Aphid Attack",
+            severity: "Low",
+            color: "success",
+            problem: "Small pests visible under leaves",
+            solution: "Use Organic Spray or release ladybugs"
+        },
+        {
+            name: "Powdery Mildew",
+            severity: "High",
+            color: "danger",
+            problem: "White powdery spots spreading rapidly",
+            solution: "Remove infected leaves immediately and spray sulfur"
+        }
     ];
     const randomDisease = diseases[Math.floor(Math.random() * diseases.length)];
     addAlert(list, randomDisease, false);
@@ -112,6 +142,11 @@ function addAlert(containerList, data, isReal) {
     const borderStyle = isReal ? 'border-left: 4px solid #34d399; background: rgba(52, 211, 153, 0.05);' : '';
     const badge = isReal ? '<span style="background:var(--primary); color:#fff; font-size:0.6rem; padding:2px 6px; border-radius:4px; margin-left:auto; letter-spacing:0.5px;">GEMINI AI</span>' : '';
 
+    // Confidence Display (only if real and available)
+    const confidenceHtml = (isReal && data.confidence)
+        ? `<div style="font-size:0.7rem; color:var(--text-secondary); margin-bottom:4px;">Confidence: <strong style="color:var(--text-primary);">${data.confidence}%</strong></div>`
+        : '';
+
     const alertHtml = `
         <div class="alert-card fade-in" style="${borderStyle}">
             <div class="alert-header">
@@ -122,6 +157,7 @@ function addAlert(containerList, data, isReal) {
                 <span class="alert-time" style="margin-left: ${isReal ? '0.5rem' : 'auto'}">${time}</span>
             </div>
             <div class="alert-body">
+                ${confidenceHtml}
                 <div class="severity-meter">
                     <span class="label">Severity</span>
                     <div class="progress-bar">

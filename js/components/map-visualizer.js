@@ -12,6 +12,10 @@ window.initMap = function () {
     // Inject Controls (Search & Locate)
     // We add this BEFORE the map initializes so it sits on top (z-index handled in CSS)
     const controlsHtml = `
+        <div class="map-loading-overlay" id="map-loading" style="position:absolute; inset:0; background:rgba(0,0,0,0.7); z-index:2000; display:flex; flex-direction:column; align-items:center; justify-content:center; color:white;">
+            <i class="fa-solid fa-satellite-dish fa-bounce" style="font-size:2rem; margin-bottom:10px; color:#10b981;"></i>
+            <span>Locating Field Satellite...</span>
+        </div>
         <div class="map-controls">
             <input type="text" id="map-search" class="map-search-input" placeholder="Search City/Village..." onkeypress="handleMapSearch(event)">
             <button class="btn-map-action" onclick="executeMapSearch()" title="Search">
@@ -22,20 +26,17 @@ window.initMap = function () {
             </button>
         </div>
     `;
-    // We append controls but keep the container clean for Leaflet
-    // Leaflet needs an empty container OR we overlay. 
-    // Best approach: Relative container with absolute controls.
     mapContainer.style.position = 'relative';
 
     // Create a specific div for leaflet if not exists, or clear and rebuild structure
     mapContainer.innerHTML = controlsHtml + '<div id="leaflet-map" style="width:100%; height:100%; z-index:0;"></div>';
 
     // 1. Initialize Leaflet Map
-    // Default: Coimbatore/Tamil Nadu region as per likely user context or generic
-    const fieldCenter = [11.0168, 76.9558]; // Coimbatore (Generic start)
+    // Default: Coimbatore/Tamil Nadu (Fallback if geo fails)
+    const defaultCenter = [11.0168, 76.9558];
 
     window.map = L.map('leaflet-map', {
-        center: fieldCenter,
+        center: defaultCenter,
         zoom: 16,
         zoomControl: false,
         attributionControl: false
@@ -46,11 +47,12 @@ window.initMap = function () {
         attribution: 'Tiles &copy; Esri'
     }).addTo(window.map);
 
-    // Initial Render of Elements
-    renderFieldElements(fieldCenter);
+    // CRITICAL: Attempt Auto-Geolocation Immediately
+    locateUser(true); // true = auto mode
 }
 
 // Helper: Render Field, Drones, Hotspots relative to center
+// NOW DYNAMIC: Generates elements relative to WHEREVER the map center is.
 function renderFieldElements(center) {
     const map = window.map;
     const [lat, lng] = center;
@@ -61,7 +63,7 @@ function renderFieldElements(center) {
     });
 
     // 3. Add Field Boundary (Polygon) - roughly 2 acres square around center
-    const offset = 0.002; // Approx 200m
+    const offset = 0.0015; // Approx 150m radius
     const fieldBoundary = [
         [lat + offset, lng - offset],
         [lat + offset, lng + offset],
@@ -72,14 +74,14 @@ function renderFieldElements(center) {
     L.polygon(fieldBoundary, {
         color: '#10b981', // Emerald 500
         fillColor: '#10b981',
-        fillOpacity: 0.1,
-        weight: 2,
-        dashArray: '5, 10'
+        fillOpacity: 0.15,
+        weight: 3,
+        dashArray: '10, 5'
     }).addTo(map);
 
     // 4. Add Drone Markers & Patrol Paths (Blueprint Mode)
-    // Arrangement: North, East, South, West
-    const offsetPath = 0.0015;
+    // Arrangement: North, East, South, West relative to center
+    const offsetPath = 0.0010;
 
     const droneConfigs = [
         { id: 1, name: "North Wing", lat: lat + offsetPath, lng: lng, color: "#34d399", label: "N" },
@@ -90,7 +92,7 @@ function renderFieldElements(center) {
 
     const droneIcon = L.divIcon({
         className: 'drone-marker',
-        html: '<i class="fa-solid fa-plane-up"></i>', // Changed to plane/drone icon
+        html: '<i class="fa-solid fa-plane-up"></i>',
         iconSize: [24, 24],
         iconAnchor: [12, 12]
     });
@@ -106,8 +108,7 @@ function renderFieldElements(center) {
         marker.bindPopup(`<b>${d.name}</b><br>ID: CAM-0${d.id}<br>Status: Auto-Patrol`);
 
         // B. Draw Patrol Path (A standardized "Box" pattern around their zone)
-        // Creating a mini-square path for visualization
-        const pathSize = 0.0005;
+        const pathSize = 0.0004;
         const patrolPath = [
             [d.lat + pathSize, d.lng + pathSize],
             [d.lat + pathSize, d.lng - pathSize],
@@ -120,17 +121,26 @@ function renderFieldElements(center) {
             color: d.color,
             weight: 2,
             opacity: 0.6,
-            dashArray: '5, 5' // Dotted line for "Planned Path"
+            dashArray: '5, 5'
         }).addTo(map);
     });
 
-    // 5. Add "Disease Hotspot" (Randomized slightly)
-    L.circle([lat + 0.0008, lng + 0.0008], {
-        color: '#ef4444',
-        fillColor: '#ef4444',
-        fillOpacity: 0.5,
-        radius: 25
-    }).addTo(map).bindPopup("⚠ Alert: Pest Cluster Detected");
+    // 5. Add "Disease Hotspots" (Randomized INSIDE field boundary)
+    // We generate 2-3 hotspots within the `offset` range
+    const hotspotCount = 2;
+    for (let i = 0; i < hotspotCount; i++) {
+        // Random usage within -offset/2 to +offset/2
+        const rLat = lat + (Math.random() * offset - offset / 2) * 0.8;
+        const rLng = lng + (Math.random() * offset - offset / 2) * 0.8;
+
+        L.circle([rLat, rLng], {
+            color: '#ef4444',
+            fillColor: '#ef4444',
+            fillOpacity: 0.6,
+            radius: 15 + Math.random() * 15, // 15-30m radius
+            className: 'pulse-animation' // We need to add this CSS
+        }).addTo(map).bindPopup("⚠ Alert: Pest Cluster Detected<br>Confidence: 87%");
+    }
 
     // 6. Sync Weather to this new location
     if (window.fetchWeatherData) {
@@ -182,28 +192,50 @@ window.executeMapSearch = async function () {
 }
 
 // Action: Geolocation
-window.locateUser = function () {
+// Action: Geolocation
+window.locateUser = function (isAuto = false) {
+    const loadingOverlay = document.getElementById('map-loading');
+
     if ("geolocation" in navigator) {
         const btn = document.querySelector('.btn-map-action.secondary i');
-        btn.className = 'fa-solid fa-spinner fa-spin';
+        if (btn) btn.className = 'fa-solid fa-spinner fa-spin';
 
         navigator.geolocation.getCurrentPosition(position => {
             const lat = position.coords.latitude;
             const lng = position.coords.longitude;
             const newCenter = [lat, lng];
 
-            window.map.flyTo(newCenter, 18);
+            console.log("📍 Location Found:", newCenter);
+
+            // Fly to location
+            window.map.flyTo(newCenter, 18, {
+                animate: true,
+                duration: 2 // Smooth long flight
+            });
+
             setTimeout(() => {
-                renderFieldElements(newCenter);
-                btn.className = 'fa-solid fa-crosshairs';
-            }, 1000);
+                renderFieldElements(newCenter); // Generate elements at user location
+                if (btn) btn.className = 'fa-solid fa-crosshairs';
+
+                // Hide loading overlay if present
+                if (loadingOverlay) loadingOverlay.style.display = 'none';
+            }, 2000); // Wait for flight to finish roughly
 
         }, error => {
-            alert("Location access denied or unavailable.");
-            btn.className = 'fa-solid fa-crosshairs';
+            console.warn("Location access denied or unavailable:", error);
+            if (btn) btn.className = 'fa-solid fa-crosshairs';
+
+            // If auto-fail, just hide overlay and stick to default
+            if (loadingOverlay) {
+                loadingOverlay.innerHTML = '<span style="color:#ef4444"><i class="fa-solid fa-circle-exclamation"></i> Location Denied. Using Demo Field.</span>';
+                setTimeout(() => loadingOverlay.style.display = 'none', 2000);
+            }
+
+            if (!isAuto) alert("Location access denied. Please enable GPS.");
         });
     } else {
-        alert("Geolocation not supported by this browser.");
+        if (!isAuto) alert("Geolocation not supported by this browser.");
+        if (loadingOverlay) loadingOverlay.style.display = 'none';
     }
 }
 

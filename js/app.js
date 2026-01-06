@@ -50,7 +50,26 @@ document.addEventListener('DOMContentLoaded', () => {
             toggleMobileMenu();
         }
     });
+
+    // Load Field Info
+    const savedFieldInfo = localStorage.getItem('agrisense_field_info');
+    if (savedFieldInfo) {
+        const subtitle = document.getElementById('field-subtitle');
+        if (subtitle) subtitle.textContent = savedFieldInfo;
+    }
 });
+
+// Editable Field Info
+window.editFieldInfo = function () {
+    const subtitle = document.getElementById('field-subtitle');
+    const currentText = subtitle.textContent;
+    const newText = prompt("Update Field Information (e.g., Sector Name • Acres):", currentText);
+
+    if (newText && newText.trim() !== "") {
+        subtitle.textContent = newText;
+        localStorage.setItem('agrisense_field_info', newText);
+    }
+}
 
 window.toggleMobileMenu = function () {
     const sidebar = document.querySelector('.sidebar');
@@ -154,9 +173,10 @@ function handleViewSwitch(view, titleEl, grid, panels) {
 
     if (view === 'Dashboard') {
         titleEl.textContent = 'Live Monitoring';
-        // Dashboard = Standard 4 panels. Ensure Reports & System are HIDDEN.
-        if (panels.reports) panels.reports.classList.add('hidden-panel');
-        if (panels.system) panels.system.classList.add('hidden-panel');
+        // Dashboard = Standard 4 panels. Ensure Extras are HIDDEN.
+        ['reports', 'system', 'droneControl'].forEach(k => {
+            if (panels[k]) panels[k].classList.add('hidden-panel');
+        });
     }
     else if (view === 'Drones') {
         titleEl.textContent = 'Drone Command Center';

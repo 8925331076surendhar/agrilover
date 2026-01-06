@@ -29,15 +29,16 @@
             <div class="brand">
                 <i class="fa-solid fa-leaf"></i>
                 <span>AgriSense</span>
+                <img src="assets/nerula_logo.jpg" class="sidebar-team-logo" alt="Team Logo">
             </div>
 
             <nav class="nav-menu">
                 <a href="#" class="nav-item active">
-                    <i class="fa-solid fa-grid-2"></i>
+                    <i class="fa-solid fa-gauge-high"></i>
                     <span>Dashboard</span>
                 </a>
                 <a href="#" class="nav-item">
-                    <i class="fa-solid fa-drone"></i>
+                    <i class="fa-solid fa-paper-plane"></i>
                     <span>Drones</span>
                 </a>
                 <a href="#" class="nav-item">
@@ -83,9 +84,18 @@
                     </button>
                     <div>
                         <h1>Live Monitoring</h1>
-                        <span class="subtitle">Sector A-1 • 1.5 Acres</span>
+                        <div style="display:flex; align-items:center; gap:0.5rem; color:var(--text-secondary);">
+                            <span id="field-subtitle" class="subtitle">Sector A-1 • 1.5 Acres</span>
+                            <button onclick="editFieldInfo()"
+                                style="background:none; border:none; color:var(--text-secondary); cursor:pointer; font-size:0.8rem; padding:4px;"
+                                title="Edit Field Info">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                        </div>
                     </div>
                 </div>
+
+
 
                 <div class="system-status">
                     <div class="status-item">
@@ -113,51 +123,48 @@
             <!-- Dashboard Grid -->
             <div class="dashboard-grid">
 
-                <!-- Drone Feeds (Top Left) -->
-                <section class="panel drone-feeds" id="drone-feeds">
-                    <div class="panel-header">
-                        <h2><i class="fa-solid fa-video"></i> Drone Live Feed</h2>
-                        <div class="controls">
-                            <button class="btn-icon"><i class="fa-solid fa-expand"></i></button>
+                <!-- Left Column -->
+                <div class="dashboard-left">
+                    <!-- Drone Feeds (Top Left) -->
+                    <section class="panel drone-feeds" id="drone-feeds">
+                        <div class="panel-header">
+                            <h2><i class="fa-solid fa-video"></i> Drone Live Feed</h2>
                         </div>
-                    </div>
-                    <div class="camera-grid" id="camera-grid">
-                        <!-- Cameras injected by JS -->
-                    </div>
-                </section>
+                        <div class="camera-grid" id="camera-grid">
+                            <!-- Cameras injected by JS -->
+                        </div>
+                    </section>
 
-                <!-- Weather & Alerts (Top Right) -->
-                <section class="panel weather-panel" id="weather-panel">
-                    <!-- Weather content injected by JS -->
-                </section>
+                    <!-- Satellite Map (Bottom Left) -->
+                    <section class="panel map-panel" id="map-panel">
+                        <div class="panel-header">
+                            <h2><i class="fa-solid fa-satellite"></i> Satellite Disease Mapping</h2>
+                        </div>
+                        <div id="map-container"></div>
+                    </section>
+                </div>
 
-                <!-- Satellite Map (Bottom Left) -->
-                <section class="panel map-panel" id="map-panel">
-                    <div class="panel-header">
-                        <h2><i class="fa-solid fa-satellite"></i> Satellite Disease Mapping</h2>
-                    </div>
-                    <div id="map-container"></div>
-                </section>
+                <!-- Right Column -->
+                <div class="dashboard-right">
+                    <!-- Weather & Alerts (Top Right) -->
+                    <section class="panel weather-panel" id="weather-panel">
+                        <!-- Weather content injected by JS -->
+                    </section>
 
-                <!-- AI Analysis & Recommendations (Bottom Right) -->
-                <section class="panel analysis-panel" id="analysis-panel">
-                    <div class="panel-header">
-                        <h2><i class="fa-solid fa-brain"></i> AI Diagnostics</h2>
-                    </div>
-                    <div class="analysis-content" id="analysis-content">
-                        <!-- Analysis injected by JS -->
-                    </div>
-                </section>
+                    <!-- AI Analysis & Recommendations (Bottom Right) -->
+                    <section class="panel analysis-panel" id="analysis-panel">
+                        <div class="panel-header">
+                            <h2><i class="fa-solid fa-brain"></i> AI Diagnostics</h2>
+                        </div>
+                        <div class="analysis-content" id="analysis-content">
+                            <!-- Analysis injected by JS -->
+                        </div>
+                    </section>
 
-                <!-- Reports Panel (Initially Hidden) -->
-                <section class="panel reports-panel hidden-panel" id="reports-panel">
-                    <!-- Reports injected by JS -->
-                </section>
-
-                <!-- System Settings Panel (Initially Hidden) -->
-                <section class="panel system-panel hidden-panel" id="system-panel">
-                    <!-- Settings injected by JS -->
-                </section>
+                    <!-- Hidden Panels (Keep here for structure) -->
+                    <section class="panel reports-panel hidden-panel" id="reports-panel"></section>
+                    <section class="panel system-panel hidden-panel" id="system-panel"></section>
+                </div>
 
             </div>
         </main>

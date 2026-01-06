@@ -72,6 +72,17 @@ body {
     text-shadow: var(--glow);
 }
 
+.sidebar-team-logo {
+    height: 32px;
+    width: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--primary);
+    box-shadow: 0 0 10px var(--primary-glow);
+    margin-left: auto;
+    /* Push to right slightly if flex gap allows, or just let gap handle it */
+}
+
 .nav-menu {
     display: flex;
     flex-direction: column;
@@ -147,6 +158,63 @@ body {
     justify-content: space-between;
     align-items: center;
     margin-bottom: 1.5rem;
+    position: relative;
+    /* For absolute centering */
+}
+
+.center-brand {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 15px;
+    padding: 8px 25px;
+
+    /* Premium Glassmorphism */
+    background: rgba(15, 23, 42, 0.6);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(56, 189, 248, 0.2);
+    /* Cyan tint border */
+    border-radius: 50px;
+    /* Pill shape */
+    box-shadow:
+        0 4px 20px rgba(0, 0, 0, 0.4),
+        0 0 15px rgba(56, 189, 248, 0.2);
+    /* Cyan glow */
+
+    /* Text Styling */
+    color: #e0f2fe;
+    /* Light cyan-white */
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-size: 1.1rem;
+    white-space: nowrap;
+
+    /* Animation */
+    transition: all 0.3s ease;
+}
+
+.center-brand:hover {
+    border-color: rgba(56, 189, 248, 0.5);
+    box-shadow:
+        0 4px 25px rgba(0, 0, 0, 0.5),
+        0 0 25px rgba(56, 189, 248, 0.4);
+    transform: translateX(-50%) translateY(-2px);
+}
+
+.center-brand img {
+    height: 42px;
+    width: 42px;
+    border-radius: 50%;
+    margin-bottom: 0;
+
+    /* Logo specific glow */
+    box-shadow: 0 0 15px rgba(56, 189, 248, 0.4);
+    border: 2px solid rgba(56, 189, 248, 0.3);
 }
 
 .page-title h1 {
@@ -191,15 +259,70 @@ body {
     color: var(--warning);
 }
 
-/* Grid System */
+/* Grid System to Columns */
 .dashboard-grid {
     display: grid;
     grid-template-columns: 2fr 1fr;
-    /* Map/Cams take more space */
-    grid-template-rows: 1fr 1fr;
+    /* 2/3 Left, 1/3 Right */
     gap: 1.5rem;
     height: 100%;
     min-height: 600px;
+}
+
+/* Independent Columns */
+.dashboard-left,
+.dashboard-right {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    height: 100%;
+}
+
+/* LEFT COLUMN SIZING */
+.drone-feeds {
+    /* Large fixed height for Drone Feeds per reference */
+    flex: 0 0 450px;
+    overflow: hidden;
+}
+
+.map-panel {
+    /* Map takes the rest of the left column */
+    flex: 1;
+}
+
+/* RIGHT COLUMN SIZING */
+.weather-panel {
+    /* Compact, content-based height */
+    flex: 0 0 auto;
+}
+
+.analysis-panel {
+    /* AI takes the rest of the right column */
+    flex: 1;
+    overflow: hidden;
+    /* Scroll internal */
+}
+
+/* Ensure AI Analysis Content Scrolls */
+.analysis-content {
+    flex: 1;
+    overflow-y: auto;
+    padding-right: 5px;
+    /* Space for scrollbar */
+}
+
+/* Custom Scrollbar for Analysis */
+.analysis-content::-webkit-scrollbar {
+    width: 6px;
+}
+
+.analysis-content::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 3px;
+}
+
+.analysis-content::-webkit-scrollbar-track {
+    background: transparent;
 }
 
 /* Panels */
@@ -210,7 +333,20 @@ body {
     padding: 1rem;
     display: flex;
     flex-direction: column;
+}
+
+/* Specific Panels */
+.analysis-panel {
     overflow: hidden;
+    /* Ensure flex content scrolls within */
+    position: relative;
+    box-shadow: var(--shadow);
+}
+
+/* Hidden Panels by Default */
+.reports-panel,
+.system-panel {
+    /* These usually overlay or replace; if they are direct children, ensure they default to hidden */
     position: relative;
     box-shadow: var(--shadow);
 }
@@ -276,22 +412,25 @@ body {
 /* Weather Panel Styles */
 .weather-grid {
     display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-    margin-bottom: 1.5rem;
+    flex-direction: row;
+    /* Horizontal layout: Temp Left, Stats Right */
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
 }
 
 .weather-main {
     display: flex;
-    justify-content: space-between;
+    gap: 1rem;
     align-items: center;
-    background: rgba(255, 255, 255, 0.03);
-    padding: 1rem;
-    border-radius: var(--radius-sm);
+    background: none;
+    /* Removed background for cleaner look */
+    padding: 0;
 }
 
 .current-temp .temp-val {
-    font-size: 2.5rem;
+    font-size: 2.2rem;
     font-weight: 700;
     color: var(--text-primary);
     line-height: 1;
@@ -299,55 +438,58 @@ body {
 
 .current-temp .weather-desc {
     color: var(--text-secondary);
-    font-size: 0.9rem;
+    font-size: 0.85rem;
 }
 
 .weather-icon-lg {
-    font-size: 3rem;
+    font-size: 2.5rem;
     color: var(--warning);
 }
 
 .weather-stats {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 0.5rem;
+    display: flex;
+    /* Flex instead of grid for tighter packing */
+    gap: 0.75rem;
 }
 
 .stat-item {
     background: var(--bg-input);
-    padding: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    /* More compact */
     border-radius: var(--radius-sm);
     display: flex;
     flex-direction: column;
     align-items: center;
     text-align: center;
-    gap: 0.5rem;
+    min-width: 70px;
+    /* Consistent width */
 }
 
 .stat-item i {
     color: var(--text-accent);
-    font-size: 1.2rem;
+    font-size: 1rem;
+    margin-bottom: 0.25rem;
 }
 
 .stat-info .label {
-    font-size: 0.7rem;
-    color: var(--text-secondary);
-    display: block;
+    display: none;
+    /* Hide label to match compact view if needed, or keep small */
 }
 
 .stat-info .value {
-    font-size: 0.9rem;
+    font-size: 0.85rem;
     font-weight: 600;
 }
 
 .farming-advice {
     background: rgba(16, 185, 129, 0.1);
     border: 1px solid rgba(16, 185, 129, 0.3);
-    padding: 1rem;
+    padding: 0.5rem 0.75rem;
+    /* Very slim bar */
     border-radius: var(--radius-sm);
     display: flex;
-    gap: 1rem;
-    align-items: flex-start;
+    gap: 0.75rem;
+    align-items: center;
 }
 
 .farming-advice.warning {
@@ -356,7 +498,7 @@ body {
 }
 
 .advice-icon {
-    font-size: 1.5rem;
+    font-size: 1.2rem;
     color: var(--primary);
 }
 
@@ -365,14 +507,14 @@ body {
 }
 
 .advice-content h4 {
-    font-size: 0.9rem;
-    font-weight: 600;
-    margin-bottom: 0.25rem;
+    display: none;
+    /* Hide title for single-line look */
 }
 
 .advice-content p {
     font-size: 0.85rem;
     color: var(--text-secondary);
+    margin: 0;
 }
 
 /* AI Analysis Styles */
@@ -498,6 +640,12 @@ body {
 }
 
 /* Drone Feed Styles */
+.drone-feeds {
+    /* Height controlled by grid row */
+    overflow: hidden;
+    /* Ensure content stays strictly inside box per user request */
+}
+
 .cam-feed {
     background-color: #000;
     position: relative;
@@ -597,6 +745,28 @@ body {
     text-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
 }
 
+/* Pulse Animation for Disease Markers */
+.pulse-animation {
+    animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    transform-origin: center;
+}
+
+@keyframes pulse-ring {
+    0% {
+        transform: scale(0.95);
+        opacity: 0.8;
+    }
+
+    50% {
+        transform: scale(1.1);
+        opacity: 0.4;
+    }
+
+    100% {
+        transform: scale(0.95);
+        opacity: 0.8;
+    }
+}
 
 /* Map Controls */
 .map-controls {
@@ -661,11 +831,25 @@ body {
     height: calc(100vh - 120px);
 }
 
+/* 
+   CRITICAL FIX: Unwrap the columns when in full view mode.
+   This allows the children (panels) to be direct flex children of .dashboard-grid
+   ignoring the 2/3 and 1/3 column constraints. 
+*/
+.dashboard-grid.view-mode .dashboard-left,
+.dashboard-grid.view-mode .dashboard-right {
+    display: contents;
+}
+
 .panel.full-view {
     flex: 1;
     display: flex !important;
     height: 100%;
     max-height: 100%;
+
+    /* Override any specific flex sizing from column layout */
+    width: 100%;
+    flex-basis: auto;
 }
 
 .panel.hidden-panel {
@@ -779,5 +963,12 @@ body {
         height: auto;
         /* Allow growth */
         flex: 1;
+    }
+
+    .center-brand {
+        position: static;
+        transform: none;
+        margin: 1rem 0;
+        order: -1;
     }
 }
